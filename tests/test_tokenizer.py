@@ -1,7 +1,7 @@
 from typing import Any, cast, TypeAlias, TypedDict, Literal
+from typing_extensions import sentinel
 
 from collections.abc import Callable, Iterable, Iterator
-from enum import Enum
 from itertools import tee, zip_longest
 from unittest.mock import Mock
 import codecs
@@ -169,9 +169,7 @@ def py_c_token(request: Any) -> type[Tokenizer]:
 del parms, ids
 
 
-class Sentinel(Enum):
-    """Needs to be an enum to allow narrowing."""
-    VALUE = ''
+TOKEN_END = sentinel('TOKEN_END')
 
 
 def check_tokens(
@@ -187,14 +185,14 @@ def check_tokens(
 
     tokenizer_iter, tokenizer_backup = tee(tokenizer, 2)
     tok_test_iter = iter(tokens)
-    for i, (token, comp_token) in enumerate(zip_longest(tokenizer_iter, tok_test_iter, fillvalue=Sentinel.VALUE), start=1):
+    for i, (token, comp_token) in enumerate(zip_longest(tokenizer_iter, tok_test_iter, fillvalue=TOKEN_END), start=1):
         # Check if either is too short - we need zip_longest() for that.
-        if token is Sentinel.VALUE:
+        if token is TOKEN_END:
             raise pytest.fail(
                 f'{i}: Tokenizer ended early - needed {[comp_token, *tok_test_iter]}, '
                 f'got {list(tokenizer_backup)}!'
             )
-        if comp_token is Sentinel.VALUE:
+        if comp_token is TOKEN_END:
             raise pytest.fail(f'{i}: Tokenizer had too many values - extra = {[token, *tokenizer_iter]}!')
         assert len(token) == 2
         assert isinstance(token, tuple)

@@ -18,7 +18,7 @@ from typing import (
     IO, TYPE_CHECKING, Any, Final, Generic, NamedTuple, Literal, TypeAlias,
     cast, overload
 )
-from typing_extensions import TypeVar, deprecated
+from typing_extensions import TypeVar, deprecated, sentinel
 from collections.abc import (
     Callable, Iterable, Iterator, KeysView, Mapping, MutableMapping, Sequence, ValuesView,
 )
@@ -151,7 +151,7 @@ IND_TO_VALTYPE: Final = {
 }
 # For parsing, set this initially to check one is set.
 _UNSET_UUID: Final = get_uuid()
-_UNSET: Any = object()  # Argument sentinel
+_UNSET = sentinel('_UNSET')
 # Deprecated.
 STUB = _StubType.STUB  #: :deprecated: Use :py:func:`StubElement.stub()`.
 T = TypeVar('T')
@@ -2089,7 +2089,7 @@ class Element(Mapping[str, Attribute]):
                 typ, val = deduce_type(default)
                 return Attribute(name, typ, val)
 
-    def pop(self, name: str, default: 'Attribute | ConvValue | Sequence[ConvValue]' = _UNSET) -> Attribute:
+    def pop(self, name: str, default: 'Attribute | ConvValue | Sequence[ConvValue] | _UNSET' = _UNSET) -> Attribute:
         """Remove the specified attribute and return it.
 
         If not found, an attribute is created from the default if specified,

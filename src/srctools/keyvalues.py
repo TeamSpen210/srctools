@@ -59,7 +59,7 @@ Keyvalues with children can be indexed by their names, or by a
 Handling ``\\n``, ``\\t``, ``\\"``, and ``\\\\`` escape characters can be enabled.
 """
 from typing import Any, ClassVar, Final, Protocol, TypeVar, Literal, TypeAlias, Self, cast, overload
-from typing_extensions import ContextManager, deprecated
+from typing_extensions import ContextManager, deprecated, sentinel
 from collections.abc import Callable, Iterable, Iterator, Mapping
 import builtins  # Keyvalues.bool etc shadows these.
 import io
@@ -79,7 +79,7 @@ from srctools.tokenizer import (
 __all__ = ['KeyValError', 'NoKeyError', 'LeafKeyvalueError', 'Keyvalues', 'escape_text']
 
 # Sentinel value to indicate that no default was given to find_key()
-_NO_KEY_FOUND: str = cast(str, object())
+_NO_KEY_FOUND = sentinel('_NO_KEY_FOUND')
 
 _KV_Value: TypeAlias = list['Keyvalues'] | str | Any
 _As_Dict_Ret: TypeAlias = str | dict[str, '_As_Dict_Ret']
@@ -700,7 +700,7 @@ class Keyvalues:
     @overload
     def find_key(self, key: str, def_: str = ...) -> 'Keyvalues': ...
 
-    def find_key(self, key: str, def_: str = _NO_KEY_FOUND, *, or_blank: bool = False) -> 'Keyvalues':
+    def find_key(self, key: str, def_: str | _NO_KEY_FOUND = _NO_KEY_FOUND, *, or_blank: bool = False) -> 'Keyvalues':
         """Obtain the child Keyvalue with a given name.
 
         - If no child is found with the given name, this will return the
@@ -751,7 +751,7 @@ class Keyvalues:
     def _get_value(
         self,
         key: str,
-        default: builtins.str | T = _NO_KEY_FOUND,
+        default: builtins.str | T | _NO_KEY_FOUND = _NO_KEY_FOUND,
         /,
     ) -> builtins.str | T:
         """Obtain the value of the child Keyvalue with a given name.
