@@ -9,6 +9,8 @@ Changelog
 Version (dev)
 -------------
 
+* Dropped Python 3.9 & 3.10, build for 3.15.
+* Stopped building wheels for PyPy, not sure anyone's using those.
 * :class:`~srctools.fsys.RawFileSystem` is now case-insensitive even if the OS is case-sensitive.
 * When exporting BSPs, treat game lumps are optional, omit if empty.
 * Ignore the first edge defined in BSPs, which should never be accessed.
