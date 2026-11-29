@@ -303,7 +303,7 @@ class Keyvalues:
 
     @name.setter
     def name(self, new_name: str) -> None:
-        if new_name is None:
+        if new_name is None:  # type: ignore[comparison-overlap]
             warnings.warn("Root keyvalues will change to a new class.", DeprecationWarning, 2)
             self._folded_name = self._real_name = None
         else:
@@ -326,7 +326,7 @@ class Keyvalues:
 
     @real_name.setter
     def real_name(self, new_name: str) -> None:
-        if new_name is None:
+        if new_name is None:  # type: ignore[comparison-overlap]
             warnings.warn("Root keyvalues will change to a new class.", DeprecationWarning, 2)
             self._folded_name = self._real_name = None
         else:
@@ -352,11 +352,11 @@ class Keyvalues:
         """
         kv = cls.__new__(cls)
         kv._folded_name = kv._real_name = None
+        kv.line_num = None
         for child in children:
             if not isinstance(child, Keyvalues):
                 raise TypeError(f'{type(kv).__name__} is not a Keyvalues!')
         kv._value = list(children)
-        kv.line_num = None
         return kv
 
     # If an explicit tokenizer is provided, many parameters are redundant.
@@ -876,8 +876,7 @@ class Keyvalues:
                 # has children to search through.
                 for kv in reversed(self._value):
                     if (
-                        kv.name is not None and
-                        kv.name == folded_key and
+                        kv._folded_name == folded_key and
                         kv.has_children()
                     ):
                         current_kv = kv

@@ -243,7 +243,7 @@ class BSP_LUMPS(Enum):
     DISP_MULTIBLEND = 63
 
 
-class LumpDataLayout(TypedDict):
+class LumpDataLayout(TypedDict, closed=True):
     """Container dictionary for lump layouts."""
     FACE: struct.Struct
     FACEID: struct.Struct
@@ -1737,6 +1737,7 @@ class BSP:
             if inspect.isgenerator(lump_result):
                 buf = BytesIO()
                 for chunk in lump_result:
+                    assert isinstance(chunk, bytes)
                     buf.write(chunk)
                 result = buf.getvalue()
             elif isinstance(lump_result, bytes):

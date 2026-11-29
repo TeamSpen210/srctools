@@ -633,7 +633,7 @@ def test_scalar(frozen_thawed_vec: VecClass) -> None:
                 else:
                     pytest.fail('Scalar ' + op_name + ' Vec succeeded.')
                 try:
-                    op_ifunc(targ, obj)
+                    op_ifunc(targ, obj)  # type: ignore[no-untyped-call]
                 except TypeError:
                     pass
                 else:
@@ -656,7 +656,7 @@ def test_scalar(frozen_thawed_vec: VecClass) -> None:
                 # Ensure they haven't modified the original
                 assert_vec(targ, x, y, z)
 
-                res = op_ifunc(targ, num)
+                res = op_ifunc(targ, num)  # type: ignore[no-untyped-call]
                 assert_vec(
                     res,
                     rx, ry, rz,
@@ -779,7 +779,7 @@ def test_vec_to_vec(frozen_thawed_vec: VecClass) -> None:
 
             new_vec1 = Vec(x1, y1, z1)
             assert_vec(
-                op_ifunc(new_vec1, vec2),
+                op_ifunc(new_vec1, vec2),  # type: ignore[no-untyped-call]
                 *result,
                 msg=f'Return val: ({x1} {y1} {z1}) {op_name}= ({x2} {y2} {z2})',
                 type=Vec,
@@ -801,7 +801,7 @@ def test_vec_to_vec(frozen_thawed_vec: VecClass) -> None:
 
             new_vec1 = Vec(x1, y1, z1)
             assert_vec(
-                op_ifunc(new_vec1, tuple(vec2)),
+                op_ifunc(new_vec1, tuple(vec2)),  # type: ignore[no-untyped-call]
                 *result,
                 msg=f'Return val: ({x1} {y1} {z1}) {op_name}= tuple({x2} {y2} {z2})'
             )
