@@ -578,9 +578,11 @@ class RawFileSystem(FileSystem[str]):
                 if child.name.casefold() == tail:
                     self._resolved[path] = child
                     return child
-        except NotADirectoryError:
+        except (NotADirectoryError, FileNotFoundError):
             pass
         # Didn't find or something isn't a directory, just return the original.
+        # Then the caller will check and error out. Don't store in cache
+        # so this will resolve if we tried again.
         return path
 
     def walk_folder(self, folder: str = '') -> Iterator[File[Self]]:
